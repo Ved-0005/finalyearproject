@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Smart Bus Tracker</title>
+  <style>
+    :root {
+      --primary: #2A4365;
+      --secondary: #319795;
+      --accent: #4FD1C5;
+      --background: #1A202C;
+      --surface: rgba(255, 255, 255, 0.1);
+      --text: #E2E8F0;
+      --text-secondary: #A0AEC0;
+      --shadow: rgba(0, 0, 0, 0.2);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--background);
+      color: var(--text);
+      min-height: 100vh;
+      opacity: 0;
+      transition: opacity 0.4s ease-in-out;
+      overflow-x: hidden;
+    }
+
+    body.fade-in { opacity: 1; }
+
+    .navbar {
+      background: rgba(26, 32, 44, 0.8);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 1rem 2rem;
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 1000;
+      border-bottom: 1px solid var(--surface);
+    }
+
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: var(--accent);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    .nav-link {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      color: var(--accent);
+      background: var(--surface);
+    }
+
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 6rem 2rem;
+      background: linear-gradient(135deg, rgba(42, 67, 101, 0.95), rgba(26, 32, 44, 0.98));
+      background-size: 200% 200%;
+      animation: gradientShift 16s ease-in-out infinite alternate;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      width: 200%;
+      height: 200%;
+      top: -50%;
+      left: -50%;
+      z-index: 0;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%234FD1C5" fill-opacity="0.1" d="M0,96L48,112C96,128,192,160,288,186.7C384,213,480,235,576,213.3C672,192,768,128,864,128C960,128,1056,192,1152,208C1248,224,1344,192,1392,176L1440,160L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>');
+      background-repeat: no-repeat;
+      background-size: cover;
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 100% 50%; }
+    }
+
+    .hero-content {
+      max-width: 1200px;
+      width: 100%;
+      position: relative;
+      z-index: 1;
+      text-align: center;
+    }
+
+    .hero-title {
+      font-size: 3.5rem;
+      font-weight: 800;
+      margin-bottom: 1.5rem;
+      background: linear-gradient(135deg, var(--text), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeInUp 0.8s ease forwards;
+    }
+
+    .hero-subtitle {
+      font-size: 1.25rem;
+      color: var(--text-secondary);
+      margin-bottom: 2.5rem;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeInUp 0.8s ease forwards 0.2s;
+    }
+
+    .feature-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+      margin-top: 4rem;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeInUp 0.8s ease forwards 0.4s;
+    }
+
+    .feature-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 2rem;
+      border-radius: 16px;
+      border: 1px solid var(--surface);
+      transition: all 0.3s ease;
+    }
+
+    .feature-link {
+      display: block;
+      color: inherit;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-5px);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .feature-icon {
+      font-size: 2rem;
+      color: var(--accent);
+      margin-bottom: 1rem;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 1rem 2rem;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text);
+      background: linear-gradient(135deg, var(--secondary), var(--accent));
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      margin: 0.5rem;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeInUp 0.8s ease forwards 0.6s;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px var(--shadow);
+    }
+
+    @keyframes fadeInUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    #loadingPage {
+      display: none;
+      text-align: center;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      transition: opacity 0.4s ease-in-out;
+      color: var(--text-secondary);
+      z-index: 1000;
+    }
+
+    #loadingPage.show { opacity: 1; }
+
+    .loader {
+      margin: 16px auto;
+      border: 4px solid var(--surface);
+      border-top: 4px solid var(--accent);
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 768px) {
+      .nav-container {
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .nav-links {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 1rem;
+      }
+
+      .hero {
+        padding: 8rem 1rem 4rem;
+      }
+
+      .hero-title {
+        font-size: 2.5rem;
+      }
+
+      .feature-cards {
+        grid-template-columns: 1fr;
+        padding: 0 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 16L20 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M6 20L18 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M3 12L21 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M4 8L20 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M6 4L18 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        CityBus Tracker
+      </a>
+      <div class="nav-links">
+        <a href="index.html" class="nav-link active">Home</a>
+        <a href="track-bus.html" class="nav-link">Track Bus</a>
+        <a href="#routes" class="nav-link">Routes</a>
+        <a href="#about" class="nav-link">About</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-content">
+      <h1 class="hero-title">Real-Time Bus Tracking</h1>
+      <p class="hero-subtitle">Track your bus location instantly and get accurate arrival times</p>
+      
+      <div class="feature-cards">
+        <a class="feature-card feature-link" href="track-bus.html" aria-label="Go to Track Bus for live location">
+          <div class="feature-icon">🚍</div>
+          <h3>Live Location</h3>
+          <p>Track buses in real-time with precise GPS locations</p>
+        </a>
+        <div class="feature-card">
+          <div class="feature-icon">⏱️</div>
+          <h3>Accurate ETA</h3>
+          <p>Get precise arrival times updated every minute</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🗺️</div>
+          <h3>All Routes</h3>
+          <p>Access complete route information and schedules</p>
+        </div>
+      </div>
+
+      <h3 style="margin-top: 2rem; margin-bottom: 0.5rem; font-weight: 700;">Operator Login</h3>
+      <button class="btn" onclick="login('operator')">Bus Operator</button>
+    </div>
+  </section>
+
+  <div id="loadingPage">
+    <p>Loading dashboard...</p>
+    <div class="loader"></div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      document.body.classList.add("fade-in");
+    });
+
+    function login(role) {
+      document.querySelector('.hero-content').style.opacity = '0';
+      document.getElementById('loadingPage').style.display = 'block';
+      
+      setTimeout(() => {
+        document.getElementById('loadingPage').classList.add("show");
+      }, 100);
+
+      setTimeout(() => {
+        if (role === 'user') {
+          window.location.href = "track-bus.html";
+        } else if (role === 'operator') {
+          window.location.href = "operator-login.html";
+        }
+      }, 1500);
+    }
+  </script>
+</body>
+</html>

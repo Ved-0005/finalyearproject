@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Bus</title>
+    <style>
+        :root {
+            --primary: #2A4365;
+            --secondary: #319795;
+            --accent: #4FD1C5;
+            --background: #1A202C;
+            --surface: rgba(255, 255, 255, 0.1);
+            --text: #E2E8F0;
+            --text-secondary: #A0AEC0;
+            --shadow: rgba(0, 0, 0, 0.1);
+            --nav-h: 96px;
+            --footer-h: 80px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body { height: 100%; }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+            /* Subtle animated gradient background */
+            background-image: radial-gradient(1200px 600px at -10% 0%, rgba(49, 151, 149, 0.12), transparent),
+                radial-gradient(1000px 500px at 110% 20%, rgba(79, 209, 197, 0.10), transparent),
+                linear-gradient(135deg, rgba(42, 67, 101, 0.95), rgba(26, 32, 44, 0.98));
+            background-size: 200% 200%, 200% 200%, 100% 100%;
+            animation: bgMove 22s ease-in-out infinite alternate;
+            min-height: 100vh;
+            overflow: hidden; /* prevent page from extending; use internal scroll */
+        }
+
+        .navbar {
+            background: rgba(26, 32, 44, 0.8);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid var(--surface);
+        }
+
+        .nav-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--accent);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-weight: 500;
+            transition: all 0.3s ease;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+            background: var(--surface);
+        }
+
+        .nav-links a.active {
+            color: var(--accent);
+            background: var(--surface);
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: var(--nav-h) auto 0;
+            padding: 1.5rem 2rem;
+            animation: fadeIn 0.5s ease-out;
+            height: calc(100vh - var(--nav-h) - var(--footer-h));
+            overflow: hidden;
+            position: relative;
+            display: grid;
+            grid-template-rows: auto auto 1fr;
+            align-items: start;
+            row-gap: 1rem;
+        }
+
+        .intro {
+            text-align: center;
+            margin: 0.5rem 0 0.75rem;
+            opacity: 0;
+            transform: translateY(14px);
+            animation: fadeInUp 0.7s ease forwards;
+        }
+
+        .intro h1 {
+            font-size: 2.25rem;
+            line-height: 1.2;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--text), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .intro p {
+            color: var(--text-secondary);
+        }
+
+        .tracking-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin: 0 auto 0.5rem;
+            max-width: 900px;
+        }
+
+        .forms-wrapper {
+            display: grid;
+            place-items: center;
+            min-height: 0;
+        }
+
+        .tracking-option {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 2rem;
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 24px rgba(0,0,0,0.25);
+        }
+
+        .tracking-option:hover {
+            transform: translateY(-6px) scale(1.01);
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 16px 36px rgba(0,0,0,0.35), 0 0 0 1px rgba(79, 209, 197, 0.15) inset;
+        }
+
+        .tracking-option .icon {
+            font-size: 2rem;
+            color: var(--accent);
+            margin-bottom: 0.75rem;
+        }
+
+        .tracking-option h2 {
+            margin-bottom: 1rem;
+            color: var(--accent);
+            font-size: 1.5rem;
+        }
+
+        .tracking-form {
+            display: none;
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 2rem;
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            animation: slideUp 0.3s ease-out;
+            width: min(900px, 92vw);
+            max-height: 100%;
+            overflow: hidden;
+        }
+
+        .forms-overlay {
+            position: absolute;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+            pointer-events: none;
+        }
+
+        .forms-overlay.active { display: flex; pointer-events: auto; }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 1rem;
+        }
+
+        .ghost-btn {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--surface);
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-right: 0.5rem;
+        }
+
+        .tracking-form.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--surface);
+            border-radius: 8px;
+            font-size: 1rem;
+            color: var(--text);
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--secondary), var(--accent));
+            color: var(--text);
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.25);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 18px rgba(0,0,0,0.3);
+            filter: brightness(1.05);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes bgMove {
+            0% { background-position: 0% 50%, 100% 50%, 0% 0%; }
+            100% { background-position: 100% 50%, 0% 50%, 0% 0%; }
+        }
+
+        /* Scroll-in animation helpers */
+        .reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.6s ease, transform 0.6s ease; }
+        .reveal.in-view { opacity: 1; transform: translateY(0); }
+
+        footer {
+            border-top: 1px solid var(--surface);
+            padding: 1rem 0;
+            color: var(--text-secondary);
+            text-align: center;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(8px);
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 900;
+        }
+
+        .footer-links {
+            margin-top: 0.5rem;
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .footer-links a:hover { text-decoration: underline; }
+
+        @media (max-width: 768px) {
+            .tracking-options {
+                flex-direction: column;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            .tracking-option,
+            .tracking-form {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-content">
+            <a href="index.html" class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M4 16L20 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M6 20L18 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M3 12L21 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M4 8L20 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M6 4L18 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                BusTracker
+            </a>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="track-bus.html" class="active">Track Bus</a>
+                <a href="#">Routes</a>
+                <a href="#">About</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="intro reveal">
+            <h1>Choose how you want to track your bus</h1>
+            <p>Use bus number or your current route details to get live updates.</p>
+        </div>
+        <div class="tracking-options">
+            <div class="tracking-option reveal" onclick="showForm('bus-number')">
+                <div class="icon">🚌</div>
+                <h2>Track by Bus Number</h2>
+                <p>Enter the bus number to track its current location and estimated arrival time.</p>
+            </div>
+            <div class="tracking-option reveal" onclick="showForm('location')">
+                <div class="icon">📍</div>
+                <h2>Track by Location</h2>
+                <p>Select your current location and destination to find available buses.</p>
+            </div>
+        </div>
+
+        <div class="forms-wrapper">
+        <form id="bus-number-form" class="tracking-form reveal">
+            <div class="form-group">
+                <label for="bus-number">Bus Number</label>
+                <input type="text" id="bus-number" name="bus-number" placeholder="Enter bus number" required>
+            </div>
+            <button type="submit" class="btn">Track Bus</button>
+        </form>
+
+        <form id="location-form" class="tracking-form reveal">
+            <div class="form-group">
+                <label for="current-location">Current Location</label>
+                <input type="text" id="current-location" name="current-location" placeholder="Enter your current location" required>
+            </div>
+            <div class="form-group">
+                <label for="destination">Destination</label>
+                <input type="text" id="destination" name="destination" placeholder="Enter your destination" required>
+            </div>
+            <button type="submit" class="btn">Find Buses</button>
+        </form>
+        </div>
+    </div>
+
+    <footer>
+        <div>Need help? Contact Support</div>
+        <div class="footer-links">
+            <a href="#">FAQ</a>
+            <a href="#">Report an issue</a>
+            <a href="#">Privacy</a>
+            <a href="#">Terms</a>
+        </div>
+    </footer>
+
+    <script>
+        function showForm(formType) {
+            document.querySelectorAll('.tracking-form').forEach(form => {
+                form.classList.remove('active');
+            });
+
+            if (formType === 'bus-number') {
+                document.getElementById('bus-number-form').classList.add('active');
+            } else {
+                document.getElementById('location-form').classList.add('active');
+            }
+        }
+
+        document.getElementById('bus-number-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const busNumber = document.getElementById('bus-number').value;
+            window.location.href = `map.html?bus=${busNumber}`;
+        });
+
+        document.getElementById('location-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const currentLocation = document.getElementById('current-location').value;
+            const destination = document.getElementById('destination').value;
+            window.location.href = `map.html?from=${encodeURIComponent(currentLocation)}&to=${encodeURIComponent(destination)}`;
+        });
+
+        // Scroll-triggered animations
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('in-view');
+                }
+            });
+        }, { threshold: 0.15 });
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    </script>
+</body>
+</html>

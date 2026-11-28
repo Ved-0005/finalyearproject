@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Operator Login</title>
+  <style>
+    :root {
+      --primary: #2A4365;
+      --secondary: #319795;
+      --accent: #4FD1C5;
+      --background: #1A202C;
+      --surface: rgba(255, 255, 255, 0.08);
+      --text: #E2E8F0;
+      --text-secondary: #A0AEC0;
+      --radius: 16px;
+      --shadow-lg: 0 20px 40px rgba(0,0,0,0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color: var(--text);
+      min-height: 100vh;
+      display: block;
+      padding: 0;
+      background:
+        radial-gradient(1200px 600px at -10% 0%, rgba(49, 151, 149, 0.12), transparent),
+        radial-gradient(1000px 500px at 110% 20%, rgba(79, 209, 197, 0.10), transparent),
+        linear-gradient(135deg, rgba(42, 67, 101, 0.95), rgba(26, 32, 44, 0.98));
+      background-size: 200% 200%, 200% 200%, 100% 100%;
+      animation: bgMove 22s ease-in-out infinite alternate;
+    }
+
+    /* Navbar styles (from index) */
+    .navbar {
+      background: rgba(26, 32, 44, 0.8);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 1rem 2rem;
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 1000;
+      border-bottom: 1px solid var(--surface);
+    }
+
+    .nav-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: var(--accent);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-secondary);
+      font-weight: 500;
+      transition: all 0.3s ease;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--accent);
+      background: var(--surface);
+    }
+
+    /* Page wrapper below navbar */
+    .page {
+      max-width: 1200px;
+      margin: 96px auto 0;
+      min-height: calc(100vh - 96px);
+      padding: 32px 20px;
+      display: grid;
+      place-items: center;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.06);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      width: 100%;
+      max-width: 420px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      padding: 28px;
+    }
+
+    h2 {
+      margin: 0 0 8px 0;
+      font-size: 24px;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--text), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    p.sub {
+      margin: 0 0 20px 0;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    label {
+      display: block;
+      margin: 14px 0 6px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color .15s ease, background .15s ease;
+    }
+
+    input:focus { border-color: var(--accent); background: rgba(255, 255, 255, 0.1); }
+
+    .actions { margin-top: 16px; display: grid; gap: 10px; }
+
+    button, .link-btn, .signup-link {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: linear-gradient(135deg, var(--secondary), var(--accent));
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .15s ease, box-shadow .2s ease, filter .2s ease;
+      text-decoration: none;
+      text-align: center;
+      display: inline-block;
+      box-shadow: 0 10px 22px rgba(0,0,0,0.28), 0 0 0 0 rgba(79, 209, 197, 0.0);
+    }
+
+    button:hover, .link-btn:hover, .signup-link:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 16px 30px rgba(0,0,0,0.35), 0 0 12px 2px rgba(79, 209, 197, 0.25);
+      filter: brightness(1.05);
+    }
+    button:active, .link-btn:active, .signup-link:active { transform: translateY(0); }
+
+    .secondary { background: rgba(255, 255, 255, 0.06); color: var(--text); }
+
+    .footer {
+      margin-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+
+    .welcome {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .welcome h1 {
+      margin: 0 0 6px 0;
+      font-size: 28px;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--text), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .welcome p { margin: 0; color: var(--text-secondary); }
+
+    .icon {
+      font-size: 32px;
+      margin-bottom: 8px;
+    }
+
+    @keyframes bgMove {
+      0% { background-position: 0% 50%, 100% 50%, 0% 0%; }
+      100% { background-position: 100% 50%, 0% 50%, 0% 0%; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-content">
+      <a href="index.html" class="logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 16L20 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M6 20L18 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M3 12L21 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M4 8L20 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M6 4L18 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        CityBus Tracker
+      </a>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="track-bus.html">Track Bus</a>
+        <a href="#">Routes</a>
+        <a href="#">About</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="page">
+  <div>
+    <div class="welcome">
+      <div class="icon">🚌</div>
+      <h1>Welcome Operator</h1>
+      <p>Sign in to manage your live bus tracking</p>
+    </div>
+    <div class="card">
+      <h2>Operator Login</h2>
+      <p class="sub">Sign in to manage your live bus</p>
+
+      <form id="loginForm">
+        <label for="username">Username</label>
+        <input type="text" id="username" placeholder="Enter username" required>
+
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="Enter password" required>
+
+        <div class="actions">
+          <button type="submit">Sign In</button>
+          <a href="operator-signup.html" class="signup-link secondary">Create an account</a>
+          <a class="link-btn secondary" href="index.html">Back to home</a>
+        </div>
+      </form>
+    </div>
+  </div>
+  </main>
+
+  <script>
+    document.getElementById("loginForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value.trim();
+
+      if (!username || !password) {
+        alert("Please enter both username and password.");
+        return;
+      }
+
+      const storedUser = JSON.parse(localStorage.getItem("operator_" + username));
+      if (storedUser && storedUser.password === password) {
+        localStorage.setItem("operatorLoggedIn", "true");
+        localStorage.setItem("operatorUsername", username);
+        window.location.href = "operator.html";
+      } else {
+        alert("Invalid username or password.");
+      }
+    });
+  </script>
+</body>
+</html>

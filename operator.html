@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Operator Dashboard</title>
+  <style>
+    :root {
+      --primary: #2A4365;
+      --secondary: #319795;
+      --accent: #4FD1C5;
+      --background: #1A202C;
+      --surface: rgba(255, 255, 255, 0.08);
+      --text: #E2E8F0;
+      --text-secondary: #A0AEC0;
+      --radius: 16px;
+      --shadow-lg: 0 20px 40px rgba(0,0,0,0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      margin: 0;
+      padding: 0;
+      color: var(--text);
+      min-height: 100vh;
+      background:
+        radial-gradient(1200px 600px at -10% 0%, rgba(49, 151, 149, 0.12), transparent),
+        radial-gradient(1000px 500px at 110% 20%, rgba(79, 209, 197, 0.10), transparent),
+        linear-gradient(135deg, rgba(42, 67, 101, 0.95), rgba(26, 32, 44, 0.98));
+      background-size: 200% 200%, 200% 200%, 100% 100%;
+      animation: bgMove 22s ease-in-out infinite alternate;
+    }
+
+    /* Navbar */
+    .navbar {
+      background: rgba(26, 32, 44, 0.8);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 1rem 2rem;
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 1000;
+      border-bottom: 1px solid var(--surface);
+    }
+
+    .nav-content { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+    .logo { font-size: 1.5rem; font-weight: bold; color: var(--accent); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
+    .nav-links { display: flex; gap: 2rem; }
+    .nav-links a { text-decoration: none; color: var(--text-secondary); font-weight: 500; transition: all 0.3s ease; padding: 0.5rem 1rem; border-radius: 6px; }
+    .nav-links a:hover, .nav-links a.active { color: var(--accent); background: var(--surface); }
+
+    .page { max-width: 1200px; margin: 96px auto 0; min-height: calc(100vh - 96px); padding: 32px 20px; display: grid; place-items: center; }
+
+    .card {
+      width: 100%;
+      max-width: 960px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      padding: 20px 20px 24px;
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px 20px;
+      align-items: start;
+    }
+
+    .form-field { display: flex; flex-direction: column; }
+
+    h1.page-title { margin: 0 0 8px 0; text-align: center; font-size: 28px; font-weight: 800; background: linear-gradient(135deg, var(--text), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    p.page-sub { margin: 0 0 20px 0; text-align: center; color: var(--text-secondary); }
+
+    label {
+      display: block;
+      margin: 14px 0 6px;
+      color: var(--text-secondary);
+    }
+
+    input {
+      padding: 12px;
+      width: 100%;
+      margin: 0.5rem 0 1rem 0;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      outline: none;
+      transition: border-color .15s ease, background .15s ease;
+    }
+
+    input:focus { border-color: var(--accent); background: rgba(255, 255, 255, 0.1); }
+
+    button {
+      padding: 12px 16px;
+      background: linear-gradient(135deg, var(--secondary), var(--accent));
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(0,0,0,0.28), 0 0 0 0 rgba(79, 209, 197, 0.0);
+      transition: transform .15s ease, box-shadow .2s ease, filter .2s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 16px 30px rgba(0,0,0,0.35), 0 0 12px 2px rgba(79, 209, 197, 0.25);
+      filter: brightness(1.05);
+    }
+
+    .inline-actions { display: flex; gap: 8px; align-items: center; }
+    .ghost-btn { background: transparent; border: 1px solid var(--surface); color: var(--text-secondary); padding: 8px 10px; border-radius: 10px; cursor: pointer; }
+
+    @media (max-width: 768px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .card { max-width: 100%; }
+    }
+
+    @keyframes bgMove { 0% { background-position: 0% 50%, 100% 50%, 0% 0%; } 100% { background-position: 100% 50%, 0% 50%, 0% 0%; } }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-content">
+      <a href="index.html" class="logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 16L20 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M6 20L18 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M3 12L21 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M4 8L20 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M6 4L18 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        CityBus Tracker
+      </a>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="track-bus.html">Track Bus</a>
+        <a href="#" class="active">Operator</a>
+        <a href="#">About</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="page">
+    <div>
+      <h1 class="page-title">Operator Dashboard</h1>
+      <p class="page-sub">Register your bus to go live with GPS tracking</p>
+      <div class="card">
+        <h2 style="margin-top:0; margin-bottom:12px;">Register Your Bus</h2>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="startPoint">Starting Point</label>
+            <input type="text" id="startPoint" placeholder="Enter starting point">
+          </div>
+          <div class="form-field">
+            <label for="endPoint">Ending Point</label>
+            <input type="text" id="endPoint" placeholder="Enter ending point">
+          </div>
+
+          <div class="form-field" style="grid-column: 1 / -1;">
+            <label>Via Locations</label>
+            <div id="viaList"></div>
+            <div class="inline-actions" style="margin-top: 6px;">
+              <button type="button" class="ghost-btn" onclick="addViaPoint()">Add Via Point</button>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="busNumber">Bus Number</label>
+            <input type="text" id="busNumber" placeholder="Enter bus number">
+          </div>
+          <div class="form-field">
+            <label for="seats">Total Seats</label>
+            <input type="number" id="seats" placeholder="Enter total seats">
+          </div>
+
+          <div class="form-field">
+            <label for="startTime">Starting Time</label>
+            <input type="time" id="startTime">
+          </div>
+
+          <div class="form-field" style="grid-column: 1 / -1;">
+            <div class="status-info" style="margin: 4px 0 8px; color: var(--text-secondary);">
+              <strong style="color: var(--text);">GPS Status:</strong> <span id="gpsStatus">Ready to start tracking</span>
+            </div>
+            <button onclick="registerBus()">Go Live with GPS Tracking</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function registerBus() {
+      const busNumber = document.getElementById("busNumber").value.trim();
+      const startPoint = document.getElementById("startPoint").value.trim();
+      const endPoint = document.getElementById("endPoint").value.trim();
+      const seats = document.getElementById("seats").value.trim();
+      const startTime = document.getElementById("startTime").value.trim();
+      const viaPoints = Array.from(document.querySelectorAll('.via-input'))
+        .map(i => i.value.trim())
+        .filter(v => v.length > 0);
+
+      if (!busNumber || !startPoint || !endPoint || !seats || !startTime) {
+        alert("Please fill all fields!");
+        return;
+      }
+
+      const bus = {
+        id: busNumber,
+        start: startPoint,
+        end: endPoint,
+        seats: parseInt(seats, 10),
+        time: startTime,
+        via: viaPoints
+      };
+
+      // Save only one bus (overwrite previous)
+      localStorage.setItem("liveBus", JSON.stringify(bus));
+
+      // Redirect to confirmation page
+      window.location.href = "livebus.html";
+    }
+
+    function addViaPoint(value = '') {
+      const container = document.getElementById('viaList');
+      const wrapper = document.createElement('div');
+      wrapper.className = 'inline-actions';
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.placeholder = 'Add via location';
+      input.className = 'via-input';
+      input.value = value;
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'ghost-btn';
+      remove.textContent = 'Remove';
+      remove.onclick = () => wrapper.remove();
+      wrapper.appendChild(input);
+      wrapper.appendChild(remove);
+      container.appendChild(wrapper);
+    }
+
+    // Initialize with one via field by default
+    document.addEventListener('DOMContentLoaded', () => addViaPoint());
+  </script>
+</body>
+</html>
